@@ -1,5 +1,6 @@
 from pathlib import Path
 
+import dj_database_url
 from decouple import config, Csv
 
 
@@ -118,34 +119,13 @@ TEMPLATES = [
 # ============================================================
 
 DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.mysql",
-
-        "NAME": config(
-            "DB_NAME"
-        ),
-
-        "USER": config(
-            "DB_USER"
-        ),
-
-        "PASSWORD": config(
-            "DB_PASSWORD"
-        ),
-
-        "HOST": config(
-            "DB_HOST"
-        ),
-
-        "PORT": config(
-            "DB_PORT",
-            cast=int,
-        ),
-
-        "OPTIONS": {
-            "charset": "utf8mb4",
-        },
-    }
+    "default": dj_database_url.parse(
+        config("DATABASE_URL"),
+        conn_max_age=600,
+        conn_health_checks=True,
+        # Necessario ao usar o pooler (pgbouncer) do Neon.
+        disable_server_side_cursors=True,
+    )
 }
 
 
